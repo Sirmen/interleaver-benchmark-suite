@@ -1,5 +1,5 @@
 function s = c2_spec()
-%C2_SPEC  Which further campaign (article, Section 8.9) the campaign scripts work on.
+%C2_SPEC  Which further campaign (article, Section 8.8) the campaign scripts work on.
 %
 %   global TS_CODE2; TS_CODE2 = 'c15t2';   % default 'code31'
 %

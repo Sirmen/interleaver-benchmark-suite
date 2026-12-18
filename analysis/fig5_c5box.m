@@ -85,7 +85,9 @@ function out = fig5_c5box(S, opts)
    %
    % The DISCARD BLOCK at the end of the list is the whole set of
    % code-agnostic quantities that fail C2, ordered by |rho| as Table 4
-   % orders them: APSR, S_new, adj_gamma, adj_CV, S_ach, gamma. They are drawn
+   % orders them: APSR, S_new, adj_gamma, adj_CV, Lambda_S, S_ach, S_avg,
+   % alpha_He, gamma, beta_He (the four literature quantities joined on
+   % 10 Dec 2026, placed by their primary-campaign |rho|). They are drawn
    % rather than only tabulated because this figure's asterisk marks a sign
    % reversal across lengths, and that is what distinguishes gamma and S_ach -
    % a box sitting on zero says more than a row reading 0.053. The figure sizes
@@ -97,7 +99,8 @@ function out = fig5_c5box(S, opts)
    % separator; fig2_taxonomy.m carries the same warning after the same bug.
    %
    % esLoad and B_guar are retained metrics of Table 5 and are drawn with
-   % the rest. B_guar carries no _B suffix because it is not parameterized by
+   % the rest. excessLoad (10 Dec 2026) is read as its mean over the burst
+   % set, the scorecard's excessLoad_avgB column, and sits after esLoad. B_guar carries no _B suffix because it is not parameterized by
    % a burst length, so its key is the bare name the scorecard gives it.
    %
    % PSR prints as APSR. The LEFT column is the field name in
@@ -108,6 +111,7 @@ function out = fig5_c5box(S, opts)
       want = { ...
          sprintf('giniLoad_B%d',  12*n), 'giniLoad (12n)'  ; ...   % same B as Table 4
          sprintf('esLoad_B%d',    12*n), 'esLoad (12n)'    ; ...   % selected B, as giniLoad
+         'excessLoad_avgB',              'excessLoad (avg)'; ...   % mean over the B set
          sprintf('meanMaxCW_B%d', 24*n), 'meanMaxCW (24n)' ; ...
          sprintf('maxErrCW_B%d',  24*n), 'maxErrCW (24n)'  ; ...
          sprintf('overT_B%d',     12*n), 'overT (12n)'     ; ...
@@ -123,8 +127,12 @@ function out = fig5_c5box(S, opts)
          'Snew',          'S_{new}'       ; ...
          'adjDispersion', 'adj_{\gamma}'  ; ...
          'adjCV',         'adj_{CV}'      ; ...
+         'snewMult',      '\Lambda_S'     ; ...
          'S_ach',         'S_{ach}'       ; ...
-         'dispersion',    '\gamma'        };
+         'spanMean',      'S_{avg}'       ; ...
+         'alphaHe',       '\alpha_{He}'   ; ...
+         'dispersion',    '\gamma'        ; ...
+         'betaHe',        '\beta_{He}'    };
    else
       want = opts.metrics;
    end

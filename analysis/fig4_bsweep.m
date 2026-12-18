@@ -33,8 +33,9 @@ function out = fig4_bsweep(S, opts)
 %
 % OPTIONS
 %   sweep   which condition to draw, by index or by name  [mean over all]
-%   stats   statistics to draw            [overT maxErrCW meanMaxCW cvLoad giniLoad]
+%   stats   statistics to draw  [giniLoad esLoad meanMaxCW maxErrCW overT cvLoad excessLoad]
 %   n       code length, for the B axis labels           [15]
+%   legendSide  'east' or 'west', outside the axes      ['east']
 %
 % R.T. Sirmen harness, 2026
 
@@ -51,13 +52,20 @@ function out = fig4_bsweep(S, opts)
    % entries. A sixth entry extends it downwards. esLoad is under 0.35 at
    % B <= 2n like the others, so the corner is still empty, but check the
    % export and raise the figure height if the legend reaches a curve.
+   % excessLoad (10 Dec 2026) is appended LAST so that the six existing
+   % curves keep their colours and markers; it takes colour 1 and marker 7,
+   % which no other curve uses. Its reported value is the mean over the burst
+   % set rather than one B, and this figure is the evidence for that choice:
+   % if its curve is flat over the set, the mean is not a selection. The
+   % legend now has seven entries; check the export as for esLoad above.
    if ~isfield(opts, 'stats')
-      opts.stats = {'giniLoad', 'esLoad', 'meanMaxCW', 'maxErrCW', 'overT', 'cvLoad'};
+      opts.stats = {'giniLoad', 'esLoad', 'meanMaxCW', 'maxErrCW', 'overT', 'cvLoad', 'excessLoad'};
    end
    if ~isfield(opts, 'n'),      opts.n = 15;      end
    if ~isfield(opts, 'save'),   opts.save = true; end
    if ~isfield(opts, 'outDir'), opts.outDir = ''; end
    if ~isfield(opts, 'sweep'),  opts.sweep = [];  end
+   if ~isfield(opts, 'legendSide'), opts.legendSide = 'east'; end
 
    St = fig_style('sizes'); C = fig_style('colors'); M = fig_style('markers');
    names = S.metrics;
@@ -81,14 +89,28 @@ function out = fig4_bsweep(S, opts)
    % height. Top left is empty by construction: at B below 2n every
    % statistic sits under 0.3, and the axis is fixed at [0 1], so a vertical
    % legend there covers no curve - the author's own layout, now in code.
-   f = fig_style('new', 'wide', 2.0);
+   % SEVEN CURVES DO NOT LEAVE THE TOP-LEFT CORNER EMPTY. With excessLoad
+   % added the vertical legend reached y = 0.40 and its last entry sat on the
+   % giniLoad segment from n to 2n (first render, 10 Dec 2026). Two columns
+   % inside the axes collide with giniLoad between 2n and 4n instead, and a
+   % legend above the axes cost 0.30 in of height. The legend therefore sits
+   % OUTSIDE the axes at the side, in one column, and pays in width, which
+   % this figure has: the log axis has seven ticks over about 4 in. Side is
+   % an option, 'east' by default: the legend sits next to the curve ends,
+   % where the values at 24n can be matched (the author's choice after
+   % seeing both, 10 Dec 2026). The first east render left 2 px at 600 dpi
+   % between the widest entry and the figure edge, so the right margin is
+   % 0.10 in rather than 0.04: the measured legend width does not include
+   % the overhang of the last glyph.
+   Hf = 2.0;
+   f = fig_style('new', 'wide', Hf);
    % Width comes from the figure, not from a literal repeated here: the two
    % used to be set in different places and a change to one left the other
    % behind, which is how every axes in this file came to be 3.50 in wide
    % inside a 5.51 in figure.
    Wf = get(f, 'Position'); Wf = Wf(3);
    ax = axes('Parent', f, 'Units', 'inches', ...
-             'Position', [0.44, 0.38, Wf - 0.52, 2.0 - 0.38 - 0.05]);
+             'Position', [0.44, 0.38, Wf - 0.52, Hf - 0.38 - 0.05]);
    set(ax, 'Units', 'normalized'); hold(ax, 'on');
 
    out = struct('stat', {}, 'B', {}, 'rho', {}, 'plateauFrom', {});
@@ -132,10 +154,24 @@ function out = fig4_bsweep(S, opts)
    xlabel(ax, 'burst length B');
    ylabel(ax, '|\rho| with RES, within length');
    ylim(ax, [0 1]);
-   lg = legend(ax, h(ok), lbl(ok), 'Box', 'off', 'Orientation', 'vertical', ...
-               'Location', 'northwest');
+   lg = legend(ax, h(ok), lbl(ok), 'Box', 'off', 'Orientation', 'vertical');
    set(lg, 'FontName', St.font, 'FontSize', St.legend, 'Interpreter', 'none');
    fig_style('axes', ax);
+   % Measured after fig_style has set the fonts, so its size is the size it
+   % is drawn at; the axes then give up exactly that width plus a gap. The
+   % legend is top-aligned with the axes. 0.44 in stays reserved for the
+   % y ticks and label in both cases.
+   drawnow;
+   set(lg, 'Units', 'inches'); pL = get(lg, 'Position');
+   axH = Hf - 0.38 - 0.05;
+   if strcmpi(opts.legendSide, 'east')
+      axL = 0.44; axW = Wf - axL - pL(3) - 0.20; legX = Wf - pL(3) - 0.10;
+   else
+      legX = 0.02; axL = legX + pL(3) + 0.06 + 0.44; axW = Wf - axL - 0.08;
+   end
+   set(ax, 'Units', 'inches', 'Position', [axL, 0.38, axW, axH]);
+   set(lg, 'Position', [legX, 0.38 + axH - pL(4), pL(3), pL(4)]);
+   set(ax, 'Units', 'normalized');
 
    if opts.save, fig_style('save', f, 'fig4_bsweep', opts.outDir); end
 

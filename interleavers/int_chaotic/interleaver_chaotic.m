@@ -24,23 +24,31 @@ function [vectorInterleaved, permutation, erM] = interleaver_chaotic(vectorIn, r
 %      invariant in what is supposed to be a pseudo-random permutation.
 %
 % THE FIX
-%   * discard a transient of BURN_IN iterates before recording (standard
-%     practice for chaotic sequence generators);
-%   * derive x0 per length from the supplied seed value, staying away from
-%     0, 0.5 and 1 and from the preimages of the fixed point.
+%   * discard a transient of BURN_IN = 1000 iterates before recording
+%     (standard practice for chaotic sequence generators). The critical-point
+%     invariant of x0 = 0.5 goes with it: x_1 = r/4 is never recorded, and
+%     over N = 30..3000 neither permutation(end) == 1 nor permutation(1) == 2
+%     occurs at any length.
+%   * x0 is used as given, fixed for every N, as in the published
+%     construction. A per-length seed was tried and withdrawn (see
+%     local_seed below).
 %
-% The interleaver stays DETERMINISTIC given (N, r, x0) - which is correct:
-% a chaotic interleaver is a designed permutation, not a random draw. What
-% changes is that each N is now an independent design instead of a prefix of
-% one shared orbit.
+% CONSEQUENCE, AND IT IS STATED IN THE PAPER (Section 3.3): with (r, x0) and
+% the burn-in fixed, the orbit of length N is a prefix of the orbit at any
+% longer N, so the permutations are nested across lengths. Observations at
+% different N are not independent samples.
+%
+% DECLARED PARAMETERS (Table 1, tier BD): r = 3.9, x0 = 0.5, burn-in 1000.
+% The defaults below are those values, so a call without arguments builds
+% the permutation the campaigns used.
 %
 % CONVENTION: vectorInterleaved = vectorIn(permutation)  (gather index).
 % NO PADDING: BE = 1.0.
 %
 % INPUTS
 %   r   logistic parameter. 3.9 (harness default) is inside the chaotic band.
-%   x0  base seed in (0,1). The actual initial condition is derived from it
-%       and from N; pass [] for the default 0.37.
+%   x0  initial condition in (0,1), used as given for every N; pass [] for
+%       the declared default 0.5.
 %
 % R.T. Sirmen harness, corrected 2026
 
@@ -56,7 +64,7 @@ function [vectorInterleaved, permutation, erM] = interleaver_chaotic(vectorIn, r
       if N < 4, erM = "interleaver_chaotic: N must be >= 4"; return; end
 
       if nargin < 2 || isempty(r),  r  = 3.9;  end
-      if nargin < 3 || isempty(x0), x0 = 0.37; end
+      if nargin < 3 || isempty(x0), x0 = 0.5;  end
 
       if r <= 3.57 || r > 4
          erM = sprintf('interleaver_chaotic: r = %.4f is outside the chaotic band (3.57, 4]', r);

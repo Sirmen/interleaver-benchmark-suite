@@ -75,7 +75,7 @@ function [received_all, noiseRatio_all, erM] = injectBurstErrors_all(...
 % reproducing results published before 6 November 2026 and for nothing else.
 % configure_simulation sets it for the grid modes of the primary campaign
 % ('common', 'standards', 'legacy'), which ran that way (article, Section
-% 7.4); the further campaigns of Section 8.9 use 'shared'.
+% 7.4); the further campaigns of Section 8.8 use 'shared'.
 % It warns once per session when used.
 %
 % NOT CHANGED HERE: injectBurstErrors_encoded, which injects into the

@@ -39,6 +39,42 @@ function S = metric_scorecard(dataPath, opts)
 %   nBoot        bootstrap resamples, default 5000 (cheap: a reweighting)
 %   refMetric    metric the ratio is taken against, default 'delta_G'
 %   threshold    retention threshold, default 0.30
+%   target       the outcome the metrics are correlated with: 'RES' (default,
+%                Table 4), 'CR' (recovery alone) or 'DER' (the decoded symbol
+%                error rate as the simulation recorded it, decodeErrRate: no
+%                floor, no C_NN, no z-score). A good metric correlates
+%                negatively with DER; |rho| is what the tables compare.
+%   csvDir       folder the CSV is written to, default dataPath. For a target
+%                other than RES the file is scorecard_metrics_<target>.csv,
+%                so the campaign's own scorecard_metrics.csv is never
+%                overwritten by a sensitivity run.
+%   extended     default false. true adds the exploratory columns of the
+%                10 Dec 2026 search, which the paper reports as sensitivity:
+%                  failCW (B-parameterized, calc_failcw_invperm; discarded)
+%                  <stat>_nu  every B-parameterized statistic at the density-
+%                             matched burst B = round(nu*N), averaged over
+%                             the campaign densities nu
+%                The CSV is then scorecard_metrics_ext.csv (or _<target>_ext).
+%   exportDesign path of a CSV to write the design-time columns to, one row
+%                per (method, encodedLen) over every sweep: method,
+%                encodedLen, then every design column of this run in the
+%                order of the scorecard. The values are the ones the
+%                scorecard correlates, so a downstream check (cell_checks.py)
+%                reads exactly what Table 4 scored. Default '' (none).
+%
+% COLUMNS ADDED TO THE DEFAULT RUN ON 10 Dec 2026 (v1.2). Every column of
+% v1.1 keeps its value; these are appended after them:
+%   excessLoad_B*  share of a burst's errors beyond capacity, per B
+%                  (calc_excessload_invperm); its Bset mean excessLoad_avgB
+%                  is the Table 4 row
+%   <stat>_avgB    every B-parameterized statistic averaged over Bset
+%                  (sensitivity; excessLoad_avgB is the reported form)
+%   snewMult, spanMean   multiplicity and mean of the per-symbol L1 span
+%                  (calc_snewmult_invperm, calc_spanmean_invperm)
+%   alphaHe, betaHe      He et al. 2013 (calc_alpha_he_invperm,
+%                  calc_beta_he_invperm)
+%   nuSet        densities for the <stat>_nu columns; default: read from the
+%                KPI table, else linspace(0.180, 0.268, 5) with a warning
 %
 % R.T. Sirmen harness, 2026-08
 
@@ -55,6 +91,13 @@ function S = metric_scorecard(dataPath, opts)
    nBoot     = local_opt(opts, 'nBoot', 5000);   % cheap now: a reweighting, not a refit
    refMetric = local_opt(opts, 'refMetric', 'delta_G');
    threshold = local_opt(opts, 'threshold', 0.30);
+   target    = upper(char(local_opt(opts, 'target', 'RES')));
+   if ~ismember(target, {'RES', 'CR', 'DER'})
+      error('metric_scorecard: target must be RES, CR or DER, not %s', target);
+   end
+   csvDir    = char(local_opt(opts, 'csvDir', dataPath));
+   exportDesign = char(local_opt(opts, 'exportDesign', ''));
+   desMap = containers.Map('KeyType', 'char', 'ValueType', 'any');
    nDraw     = local_opt(opts, 'nDraw', 15);
    ENSEMBLE  = {'random', 'freqRandom'};
    PUB = {'delta_G','eta_ES','S_ECC','eta_sep','delta_BS','PSR','U_ECC', ...
@@ -64,7 +107,7 @@ function S = metric_scorecard(dataPath, opts)
    % and the held-out B selection are all written in terms of numel(STATS),
    % and its slot in local_allStats is index 5, after the five that were
    % there. The first five keep their indices, so no existing number moves.
-   STATS = {'overT','maxErrCW','meanMaxCW','cvLoad','giniLoad','esLoad'};
+   STATS = {'overT','maxErrCW','meanMaxCW','cvLoad','giniLoad','esLoad','excessLoad'};
 
    % DET: computed from the permutation like STATS, but NOT parameterized by
    % a burst length, so they take one column each instead of one per B and
@@ -73,7 +116,20 @@ function S = metric_scorecard(dataPath, opts)
    % the permutation alone. Scored here rather than only in
    % design_metric_extension so that the scorecard, Tables 4 and 5
    % and Figures 4 and 5 see the same columns.
-   DET = {'B_guar','dispersion','Snew','S_ach','adjDispersion'};
+   DET = {'B_guar','dispersion','Snew','S_ach','adjDispersion', ...
+          'snewMult','spanMean','alphaHe','betaHe'};
+
+   % EXTENDED columns (see the header). failCW is appended to STATS so the
+   % existing slots keep their indices; AVGB (default) and DENS (extended)
+   % come after DET.
+   EXT   = logical(local_opt(opts, 'extended', false));
+   nuSet = local_opt(opts, 'nuSet', []);
+   DENS = {};
+   if EXT
+      STATS = [STATS, {'failCW'}];
+      DENS  = STATS;
+   end
+   AVGB = STATS;
 
    % TWO DIFFERENT FOLDERS, and they are easy to swap by accident.
    %   dataPath (arg 1) holds the sweep output, KPItableDetailed_*.mat etc.
@@ -153,7 +209,7 @@ function S = metric_scorecard(dataPath, opts)
    % moving by up to 0.2 with nothing on screen to say why. metric_crosscorr
    % already dropped these two by default, so the two scripts disagreed about
    % what "the field" meant. Pass dropMethods {} for the full field, which is
-   % the ablation Section 8.7 reports.
+   % the ablation Section 8.6 reports.
    dropMethods = local_opt(opts, 'dropMethods', {'freqDeterm', 'freqRandom'});
    if isfield(opts, 'dropMethods') && isempty(opts.dropMethods), dropMethods = {}; end
    if ischar(dropMethods), dropMethods = {dropMethods}; end
@@ -161,7 +217,7 @@ function S = metric_scorecard(dataPath, opts)
       fprintf('  FIELD: in scope, %s excluded from every correlation\n', strjoin(dropMethods, ', '));
    else
       fprintf(2, '  FIELD: FULL, every method included. These are the ablation\n');
-      fprintf(2, '  numbers of Section 8.7, not the numbers in the tables.\n');
+      fprintf(2, '  numbers of Section 8.6, not the numbers in the tables.\n');
    end
 
    gridFilter = local_opt(opts, 'gridFilter', '');
@@ -186,13 +242,17 @@ function S = metric_scorecard(dataPath, opts)
    for k = 1:numel(DET)
       names{end+1} = DET{k}; %#ok<AGROW>
    end
+   for k = 1:numel(AVGB), names{end+1} = [AVGB{k} '_avgB']; end %#ok<AGROW>
+   for k = 1:numel(DENS), names{end+1} = [DENS{k} '_nu'];   end %#ok<AGROW>
    nM = numel(names);
+   ext = struct('nAvg', numel(AVGB), 'nDens', numel(DENS), 'nuSet', nuSet);
 
    fprintf('\n=================================================================\n');
    fprintf('  METRIC SCORECARD  -  all %d metrics at (method, length) cell level\n', nM);
    fprintf('  code (n,t) = (%d,%d);  B = %s;  bootstrap = %d\n', ...
            FECn, FECt, mat2str(Bset), nBoot);
    fprintf('  common support: N > %d, so every B is scored on identical cells\n', max(Bset));
+   fprintf('  target: %s\n', target);
    fprintf('=================================================================\n');
 
    labels = {}; grids = {}; RHO = []; RT = []; BW = []; IQ = []; MD = []; CI = []; BOOT = {};
@@ -208,8 +268,16 @@ function S = metric_scorecard(dataPath, opts)
       fprintf('  %-18s ', lbl);
 
       [X, resBar, gm, gl] = local_cellMatrix(f, names, PUB, STATS, DET, Bset, ...
-                                FECn, FECt, tpc, tp, tfac, ENSEMBLE, nDraw, max(Bset), dropMethods);
+                                FECn, FECt, tpc, tp, tfac, ENSEMBLE, nDraw, max(Bset), dropMethods, target, ext);
       if isempty(X), fprintf('skipped\n'); continue; end
+      if ~isempty(exportDesign)
+         % Design columns do not depend on the sweep (same permutation, same
+         % draws), so the first sweep that holds a cell supplies its row.
+         for k = 1:numel(gm)
+            key = sprintf('%s,%d', char(gm(k)), gl(k));
+            if ~desMap.isKey(key), desMap(key) = X(k, numel(PUB)+1:end); end
+         end
+      end
 
       % TRIAL-LEVEL within length, for the published metrics only. This exists
       % to separate two changes that were made at once. The earlier validation
@@ -223,7 +291,7 @@ function S = metric_scorecard(dataPath, opts)
       % and each can be reported for what it is. Cell means average over the
       % noise bins and runs of a cell, so the aggregation effect includes the
       % removal of that scatter - which is the point.
-      rhoTrial = local_trialWithinLength(f, PUB, max(Bset));
+      rhoTrial = local_trialWithinLength(f, PUB, max(Bset), target);
 
       % Per-length Fisher z, computed ONCE. The block bootstrap resamples whole
       % lengths, and a length's own correlation does not change when other
@@ -382,7 +450,12 @@ function S = metric_scorecard(dataPath, opts)
 
    % ---- the same table as a file -----------------------------------------
    try
-      outCsv = fullfile(dataPath, 'scorecard_metrics.csv');
+      if strcmp(target, 'RES')
+         outCsv = fullfile(csvDir, 'scorecard_metrics.csv');
+      else
+         outCsv = fullfile(csvDir, sprintf('scorecard_metrics_%s.csv', target));
+      end
+      if EXT, outCsv = strrep(outCsv, '.csv', '_ext.csv'); end
       fid = fopen(outCsv, 'w');
       if fid < 0, error('cannot open %s', outCsv); end
       fprintf(fid, ['metric,cell,trial,between,med_len,IQR_len,ci_lo,ci_hi,' ...
@@ -392,6 +465,20 @@ function S = metric_scorecard(dataPath, opts)
       fprintf('  wrote %s\n', outCsv);
    catch err
       fprintf(2, '  could not write the scorecard CSV: %s\n', err.message);
+   end
+   if ~isempty(exportDesign)
+      try
+         ks = sort(desMap.keys); fid = fopen(exportDesign, 'w');
+         if fid < 0, error('cannot open %s', exportDesign); end
+         fprintf(fid, 'method,encodedLen'); fprintf(fid, ',%s', names{numel(PUB)+1:end}); fprintf(fid, '\n');
+         for k = 1:numel(ks)
+            fprintf(fid, '%s', ks{k}); fprintf(fid, ',%.10g', desMap(ks{k})); fprintf(fid, '\n');
+         end
+         fclose(fid);
+         fprintf('  design columns of %d cells written to %s\n', numel(ks), exportDesign);
+      catch err
+         fprintf(2, '  could not write the design CSV: %s\n', err.message);
+      end
    end
    fprintf(['\n  "between" is the Spearman correlation of the LENGTH MEANS - the metric\n' ...
             '  averaged over methods at each N against RES averaged the same way. It\n' ...
@@ -444,20 +531,38 @@ function S = metric_scorecard(dataPath, opts)
               'meanAbs', mAbs, 'pass', pass, 'ratio', ratios, ...
               'boot', {BOOT}, 'perLength', {PL}, 'lengths', {LN}, ...
               'threshold', threshold, 'Bset', Bset, ...
-              'refMetric', refMetric);
+              'refMetric', refMetric, 'target', target);
    fprintf('\n');
 end
 
 %% ------------------------------------------------------------------------
 function [X, resBar, gm, gl] = local_cellMatrix(kpiFile, names, PUB, STATS, DET, ...
-                                    Bset, n, t, tpc, tp, tfac, ENSEMBLE, nDraw, minN, dropMethods)
+                                    Bset, n, t, tpc, tp, tfac, ENSEMBLE, nDraw, minN, dropMethods, target, ext)
 % One row per (method, length): cell-mean of every published metric, and the
 % design statistics of that method's permutation. Same rows, same unit.
    X = []; resBar = []; gm = []; gl = [];
    T = local_table(kpiFile);
    V = T.Properties.VariableNames;
-   if ~all(ismember({'method','encodedLen','RES'}, V)), return; end
-   meth = string(T.method); len = double(T.encodedLen); res = double(T.RES);
+   % The outcome column: RES for Table 4, CR or the decoded error rate for the
+   % target sensitivity. The variable keeps its name `res` below.
+   if nargin < 16, target = 'RES'; end
+   if nargin < 17, ext = struct('nAvg', 0, 'nDens', 0, 'nuSet', []); end
+   if ext.nDens > 0 && isempty(ext.nuSet)
+      nc = intersect({'noiseLevel', 'targetNoise', 'noise', 'noisyRate', 'nu'}, V, 'stable');
+      if ~isempty(nc)
+         u = unique(round(double(T.(nc{1})), 4)).';
+         if numel(u) >= 2 && numel(u) <= 10, ext.nuSet = u; end
+      end
+      if isempty(ext.nuSet)
+         ext.nuSet = linspace(0.180, 0.268, 5);
+         fprintf(2, '[nu assumed] ');
+      end
+      fprintf('nu = %s  ', mat2str(ext.nuSet, 3));
+   end
+   if ext.nDens > 0, ext.nuSet = ext.nuSet(:).'; end
+   col = target; if strcmp(col, 'DER'), col = 'decodeErrRate'; end
+   if ~all(ismember({'method', 'encodedLen', col}, V)), return; end
+   meth = string(T.method); len = double(T.encodedLen); res = double(T.(col));
 
    % The fallback methodID mapping below is sort(unique(names)) over the FULL
    % method set that wrote correlation_data. It must be taken before any drop,
@@ -547,25 +652,23 @@ function [X, resBar, gm, gl] = local_cellMatrix(kpiFile, names, PUB, STATS, DET,
    for k = 1:numel(gm)
       mn = char(gm(k));
       if ismember(mn, ENSEMBLE)
-         acc = zeros(1, numel(STATS)*nB + numel(DET)); got = 0;
+         acc = zeros(1, numel(STATS)*nB + numel(DET) + ext.nAvg + ext.nDens); got = 0;
          for dr = 1:nDraw
             [~, p] = interleaver_generic_pc(1:gl(k), mn, 0, 0, [], 1000+dr, tp, tfac, struct());
             if isempty(p), continue; end
-            acc = acc + [local_allStats(p, Bset, n, t, numel(STATS)), ...
-                         local_detStats(p, n, t, numel(DET))];
+            acc = acc + local_row(p, Bset, n, t, numel(STATS), numel(DET), ext, gl(k));
             got = got + 1;
          end
          if got > 0, X(k, nP+1:end) = acc / got; end
       else
          p = local_perm(tpc, mn, gl(k));
          if isempty(p), continue; end
-         X(k, nP+1:end) = [local_allStats(p, Bset, n, t, numel(STATS)), ...
-                           local_detStats(p, n, t, numel(DET))];
+         X(k, nP+1:end) = local_row(p, Bset, n, t, numel(STATS), numel(DET), ext, gl(k));
       end
    end
 end
 
-function rt = local_trialWithinLength(kpiFile, PUB, minN)
+function rt = local_trialWithinLength(kpiFile, PUB, minN, target)
 % Within-length Spearman on the RAW per-trial records, for the published
 % metrics. Same conditioning as the cell version (group by length), same
 % Fisher-z combination - the only difference is that no cell averaging has
@@ -575,8 +678,23 @@ function rt = local_trialWithinLength(kpiFile, PUB, minN)
    if ~exist(cf, 'file'), return; end
    L = load(cf); fn = fieldnames(L); D = [];
    for i = 1:numel(fn), if isstruct(L.(fn{i})), D = L.(fn{i}); break; end, end
-   if isempty(D) || ~isfield(D, 'encodedLen') || ~isfield(D, 'RES'), return; end
-   len = double(D.encodedLen(:)); y = double(D.RES(:));
+   if nargin < 4, target = 'RES'; end
+   if isempty(D) || ~isfield(D, 'encodedLen'), return; end
+   len = double(D.encodedLen(:));
+   switch target
+      case {'RES', 'CR'}
+         if ~isfield(D, target), return; end
+         y = double(D.(target)(:));
+      case 'DER'
+         % correlation_data carries no decoded error rate; the KPI table does,
+         % row-aligned with it. The alignment is checked here, not assumed.
+         T = local_table(kpiFile);
+         if ~ismember('decodeErrRate', T.Properties.VariableNames) || height(T) ~= numel(len) ...
+               || any(double(T.encodedLen(:)) ~= len)
+            return;
+         end
+         y = double(T.decodeErrRate(:));
+   end
    if numel(len) ~= numel(y), return; end
    keep = len > minN;
    len = len(keep); y = y(keep);
@@ -610,6 +728,11 @@ function v = local_allStats(p, Bset, n, t, nStat)
       [oT, mx, mm, cv, gi] = designMetricScore(p, Bset(b), n, t);
       v(0*nB+b) = oT; v(1*nB+b) = mx; v(2*nB+b) = mm; v(3*nB+b) = cv; v(4*nB+b) = gi;
       v(5*nB+b) = calc_esload_invperm(p, Bset(b), n);
+      if nStat >= 7          % excessLoad (default) and failCW (extended), one sweep
+         [fc, ex] = calc_overload_invperm(p, Bset(b), n, t);
+         v(6*nB+b) = ex;
+         if nStat >= 8, v(7*nB+b) = fc; end
+      end
    end
 end
 
@@ -623,6 +746,38 @@ function v = local_detStats(p, n, t, nDet)
    v(3) = calc_snew_invperm(p);
    v(4) = calc_srandom_spread_invperm(p);
    v(5) = calc_adjdispersion_invperm(p);
+   if nDet >= 9              % span profile and He et al. 2013
+      % One span sweep for both summaries (calc_snewmult_invperm and
+      % calc_spanmean_invperm each run it alone); alpha from the gamma and
+      % S_new already in v(2), v(3), equal to calc_alpha_he_invperm.
+      [v(6), v(7)] = calc_span_profile_invperm(p);
+      v(8) = v(2) * log(v(3));
+      v(9) = calc_beta_he_invperm(p);
+   end
+end
+
+function v = local_row(p, Bset, n, t, nStat, nDet, ext, Lenc)
+% One row of design columns, in the order of names: STATS x Bset, DET, then
+% (extended only) the Bset averages and the density-matched values.
+   a = local_allStats(p, Bset, n, t, nStat);
+   v = [a, local_detStats(p, n, t, nDet)];
+   if ext.nAvg > 0
+      nB = numel(Bset); m = nan(1, nStat);
+      for k = 1:nStat, m(k) = mean(a((k-1)*nB + (1:nB)), 'omitnan'); end
+      v = [v, m];
+   end
+   if ext.nDens > 0
+      % The burst of the single regime: round(nu*N) symbols, N the encoded
+      % length the mask is generated at (Section 7.2). One B per density, the
+      % statistic averaged over the densities.
+      acc = zeros(1, nStat); got = zeros(1, nStat);
+      for nu = ext.nuSet
+         s = local_allStats(p, max(1, round(nu * Lenc)), n, t, nStat);
+         ok = isfinite(s); acc(ok) = acc(ok) + s(ok); got(ok) = got(ok) + 1;
+      end
+      d = acc ./ max(got, 1); d(got == 0) = NaN;
+      v = [v, d];
+   end
 end
 
 function r = local_withinLength(x, y, lens)

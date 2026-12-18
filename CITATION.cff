@@ -6,8 +6,8 @@ authors:
     given-names: "Refik Tanju"
     affiliation: "Piri Reis University, Istanbul, Türkiye"
     orcid: "https://orcid.org/0000-0001-5014-4780"
-version: "1.1.0"
-date-released: "2026-11-20"             # MUST match the day the v1.1.0 tag is pushed
+version: "1.2.0"
+date-released: "2026-12-18"             # MUST match the day the v1.2.0 tag is pushed
 license: MIT
 repository-code: "https://github.com/Sirmen/interleaver-benchmark-suite"
 doi: "10.5281/zenodo.23170142"           # concept DOI; always resolves to the latest version
@@ -21,19 +21,22 @@ keywords:
   - parameter provenance
   - reproducible research
   - MATLAB
+  - Python
 preferred-citation:
-  type: unpublished
+  type: article
   title: "A Code-Aware Evaluation Framework for Interleavers Under Burst Errors: Metric Taxonomy, Validation, and Parameter Provenance"
   authors:
     - family-names: Sirmen
       given-names: "Refik Tanju"
       orcid: "https://orcid.org/0000-0001-5014-4780"
   year: 2026
-  notes: "Manuscript. Replace with the journal reference on acceptance."
+  journal: "arXiv"
+  doi: "10.48550/arXiv.2612.25157"
+  notes: "Preprint arXiv:2612.25157. Replace with the journal reference on acceptance."
 references:
   - type: data
     title: "Interleaver benchmark suite: campaign data, primary RS(15,9) campaign and five further campaigns"
-    doi: "10.5281/zenodo.23136340"
+    doi: "10.5281/zenodo.23136340"           # concept DOI of the data record
     authors:
       - family-names: Sirmen
         given-names: "Refik Tanju"

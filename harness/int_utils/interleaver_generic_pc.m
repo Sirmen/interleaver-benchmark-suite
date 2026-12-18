@@ -156,7 +156,7 @@ function [y, p, L, K, Q, R, erM, info] = local_live(m, x, pad, mx, seed, tp, tf,
       case 'latinSquare'
          [y, p, L, K, erM] = interleaver_latinSquare(x, mx);
       case 'chaotic'
-         [y, p, erM] = interleaver_chaotic(x, local_get(P,'rChaotic',3.9), local_get(P,'xChaotic',0.37));
+         [y, p, erM] = interleaver_chaotic(x, local_get(P,'rChaotic',3.9), local_get(P,'xChaotic',0.5));
       case 'prime'
          [y, p, L, K, erM] = interleaver_prime(x, pad, mx, tp);        % L=P, K=g
       case 'algebraic'

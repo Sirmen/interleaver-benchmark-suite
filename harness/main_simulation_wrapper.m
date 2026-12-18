@@ -85,7 +85,7 @@
 %  intraVectorSeparations.m  intraVectorDistances.m  pairwiseRowDistances.m
 %  calcLaplacianEnergy.m  calcCoefficientOfVariation.m  calculateSNR.m
 %  controlCorrectShape_1N.m  controlCorrectShape_N1.m
-%  createLatinSquare.m  findUniqueMultiplierPairs.m  saveVars_YMD.m
+%  findUniqueMultiplierPairs.m  saveVars_YMD.m
 %
 % -------------------------------------------------------------------------
 % harness/int_common/          shared harness helpers

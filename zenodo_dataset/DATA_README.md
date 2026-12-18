@@ -3,11 +3,13 @@
 Campaign data for:
 
 > Refik Tanju Sirmen, "A Code-Aware Evaluation Framework for Interleavers Under Burst Errors:
-> Metric Taxonomy, Validation, and Parameter Provenance," manuscript, 2026.
+> Metric Taxonomy, Validation, and Parameter Provenance," arXiv:2612.25157, 2026.
+> https://doi.org/10.48550/arXiv.2612.25157
 
-Version 2.0.0 holds the primary campaign of version 1.0.0, unchanged, and adds the five further
-campaigns of Section 8.9 and the Supplementary Material of the article. Together they hold
-4.97 million trial records.
+Version 2.1.0 holds the campaigns of version 2.0.0, unchanged, and adds `scorecard_v120.zip`, the
+scorecard of all thirty metrics as computed by code release 1.2.0, and the current Supplementary
+Material. Version 2.0.0 added the five further campaigns of Section 8.8 to the primary campaign of
+version 1.0.0. Together the campaigns hold 4.97 million trial records.
 
 **Primary campaign, RS (15, 9).** Eight sweeps: four burst regimes (single, multi, Gilbert–Elliott
 e_B = 1.00, Gilbert–Elliott e_B = 0.70) run on each of two length grids (common: 50 lengths;
@@ -67,6 +69,16 @@ and .csv.gz, `correlation_data_*`, `config_*`, `params_*`, `paramsInt_*`, `burst
 `sweep_manifest_<code>.txt`, `design_cells_all_*.csv`, `design_cells_supplement.csv` and
 `scorecard_metrics.csv`.
 
+### `scorecard_v120.zip` (new in 2.1.0)
+
+The scorecard behind Tables 4, 6, S2 and S3 of the article, for all thirty metrics, as written by
+`analysis/metric_scorecard.m` of code release 1.2.0 and the scripts `reproduce_paper` runs:
+`primary/` (Table 4 and S2 against RES, CR and the decoded error rate; the field with the two
+out-of-scope methods admitted; the design-time values per cell; the target readings of Table S3),
+`further/` (Table 6, one file per further campaign) and `one_of_each_pair_left_out/` (the check of
+Section 8.8). `README.txt` inside lists every file. `reproduce_paper` regenerates them all from the
+campaign files.
+
 ### `Supplementary_Material.pdf`
 
 The Supplementary Material of the article: the structural screen (S1), the full verdict table
@@ -86,7 +98,7 @@ reports is computed from the files above; the raw state is available from the au
   and trial columns, never on row order.
 - **Error values.** In the primary campaign the substituted error values are drawn per method; in
   the further campaigns they are drawn once per trial and shared by every method (article,
-  Sections 7.4 and 8.9).
+  Sections 7.4 and 8.8).
 - **Shortened code.** In `code24`, the a posteriori metrics use the delivered 24-symbol codewords
   and t = 4, as the decoder does.
 - **In-scope field.** CR_z, BE_z and RES are standardized over the in-scope methods, which is every

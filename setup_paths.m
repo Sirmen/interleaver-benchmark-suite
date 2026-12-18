@@ -29,14 +29,13 @@ function root = setup_paths()
    end
    addpath(root, '-begin');
 
-   % Three names in the repository also exist in installed toolboxes, and the
+   % Two names in the repository also exist in installed toolboxes, and the
    % repository's copies are the ones the campaign ran with:
    %   divisors      common/octave_compat/   also in Symbolic Math
-   %   distance      common/                 also in Mapping
    %   calculateSNR  common/                 also in the Mixed-Signal Blockset
    % They must stay in front, which is what '-begin' above is for. octave_compat
    % is therefore on the path under MATLAB as well, not only under Octave.
-   for nm = {'divisors', 'distance', 'calculateSNR'}
+   for nm = {'divisors', 'calculateSNR'}   % distance.m left the release in 1.2.0
       w = which(nm{1});
       if ~isempty(w) && ~strncmpi(w, root, numel(root))
          fprintf(2, 'setup_paths: %s resolves outside the repository: %s\n', nm{1}, w);

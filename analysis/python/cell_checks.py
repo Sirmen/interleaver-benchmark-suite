@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""cell_checks.py - the cell-level checks of Sections 8.1, 8.7, 8.8 and 8.9.
+"""cell_checks.py - the cell-level checks of Sections 8.1, 8.6, 8.7 and 8.8.
 
 Recomputes, from the archived campaign files, the numbers of the paper that
 are not produced by reproduce_paper.m:
@@ -9,10 +9,10 @@ are not produced by reproduce_paper.m:
          (primary configuration, RS(31,21) and RS(24,16));
   [8.1]  Kendall's tau in place of Spearman's rho at the matching threshold:
          same C2 partition, rank agreement of the two orderings;
-  [8.7]  one method family left out (five families of Table 1);
-  [8.8]  between-metric association and the rank-partial association with RES
+  [8.6]  one method family left out (five families of Table 1);
+  [8.7]  between-metric association and the rank-partial association with RES
          given giniLoad, given delta_G;
-  [8.9]  C5 against the number of lengths (random 17- and 23-length subsets of
+  [8.8]  C5 against the number of lengths (random 17- and 23-length subsets of
          the 44 common-grid lengths) and against the number of codewords per
          frame (common grid restricted to N in (24n, 96n]).
 
@@ -178,9 +178,13 @@ def null_code(folder, n, NREP=5000):
 
 
 # ----------------------------------------------------------------------------- 8.1 Kendall
-TAB4 = ['delta_G', 'eta_ES', 'giniLoad_B180', 'esLoad_B180', 'meanMaxCW_B360', 'S_ECC', 'delta_BS', 'maxErrCW_B360',
-        'eta_sep', 'B_guar', 'sepMin', 'cvLoad_B360', 'overT_B180', 'laplacianEnergy', 'U_ECC', 'PSR', 'V_ECC',
-        'S_sf', 'Snew', 'adjMin', 'adjDispersion', 'adjCV', 'S_factor', 'S_ach', 'dispersion']
+# excessLoad (mean over the burst set) and the four literature quantities
+# joined on 10 Dec 2026 (v1.2): thirty metrics. They need a design CSV that
+# carries their columns (metric_scorecard with 'exportDesign').
+TAB4 = ['delta_G', 'eta_ES', 'giniLoad_B180', 'esLoad_B180', 'excessLoad_avgB', 'meanMaxCW_B360', 'S_ECC', 'delta_BS',
+        'maxErrCW_B360', 'eta_sep', 'B_guar', 'sepMin', 'cvLoad_B360', 'overT_B180', 'laplacianEnergy', 'U_ECC', 'PSR',
+        'V_ECC', 'S_sf', 'Snew', 'adjMin', 'adjDispersion', 'adjCV', 'snewMult', 'S_factor', 'S_ach', 'spanMean',
+        'alphaHe', 'dispersion', 'betaHe']
 
 
 def kendall(C, names):
@@ -198,13 +202,13 @@ def kendall(C, names):
           % (not diff, diff or '', spearmanr(a, b)[0]))
 
 
-# ----------------------------------------------------------------------------- 8.7 families
-SEL = ['delta_G', 'eta_ES', 'giniLoad_B180', 'esLoad_B180', 'meanMaxCW_B360', 'S_ECC', 'delta_BS', 'maxErrCW_B360',
-       'eta_sep', 'B_guar', 'sepMin', 'overT_B180']
+# ----------------------------------------------------------------------------- 8.6 families
+SEL = ['delta_G', 'eta_ES', 'giniLoad_B180', 'esLoad_B180', 'excessLoad_avgB', 'meanMaxCW_B360', 'S_ECC', 'delta_BS',
+       'maxErrCW_B360', 'eta_sep', 'B_guar', 'sepMin', 'overT_B180']
 
 
 def families(files, design, n):
-    print('\n[8.7] One method family left out (mean |rho|, conditions clearing 0.30)')
+    print('\n[8.6] One method family left out (mean |rho|, conditions clearing 0.30)')
     print('  %-26s' % 'left out' + ''.join('%15s' % s.split('_B')[0][:13] for s in SEL))
     for fam, ms in [('none (Table 4)', [])] + list(FAMILIES.items()):
         C, nm = build_cells(files, design, n, drop=ms)
@@ -214,9 +218,9 @@ def families(files, design, n):
         print('  %-26s' % fam + ''.join(row))
 
 
-# ----------------------------------------------------------------------------- 8.8 between metrics
-XM = ['delta_G', 'eta_ES', 'giniLoad_B180', 'esLoad_B180', 'meanMaxCW_B360', 'S_ECC', 'delta_BS', 'maxErrCW_B360',
-      'eta_sep', 'B_guar', 'sepMin', 'cvLoad_B360', 'overT_B180']
+# ----------------------------------------------------------------------------- 8.7 between metrics
+XM = ['delta_G', 'eta_ES', 'giniLoad_B180', 'esLoad_B180', 'excessLoad_avgB', 'meanMaxCW_B360', 'S_ECC', 'delta_BS',
+      'maxErrCW_B360', 'eta_sep', 'B_guar', 'sepMin', 'cvLoad_B360', 'overT_B180']
 
 
 def partial_rs(x, y, z):
@@ -227,7 +231,7 @@ def partial_rs(x, y, z):
 
 def between(C, names):
     J = [names.index(m) for m in XM]
-    print('\n[8.8] Between-metric association: mean over conditions of |within-length rho|, Fisher-z combined')
+    print('\n[8.7] Between-metric association: mean over conditions of |within-length rho|, Fisher-z combined')
     K = len(XM); XC = np.zeros((len(C), K, K))
     for ci, c in enumerate(C):
         for a in range(K):
@@ -263,9 +267,9 @@ def between(C, names):
                                               '+' if (v > 0).all() else '-' if (v < 0).all() else 'mix'))
 
 
-# ----------------------------------------------------------------------------- 8.9 C5
-C5M = ['delta_G', 'eta_ES', 'giniLoad_B180', 'esLoad_B180', 'meanMaxCW_B360', 'S_ECC', 'delta_BS', 'maxErrCW_B360',
-       'eta_sep', 'B_guar', 'sepMin', 'cvLoad_B360', 'overT_B180']
+# ----------------------------------------------------------------------------- 8.8 C5
+C5M = ['delta_G', 'eta_ES', 'giniLoad_B180', 'esLoad_B180', 'excessLoad_avgB', 'meanMaxCW_B360', 'S_ECC', 'delta_BS',
+       'maxErrCW_B360', 'eta_sep', 'B_guar', 'sepMin', 'cvLoad_B360', 'overT_B180']
 
 
 def c5(C, names, n=15):
@@ -281,7 +285,7 @@ def c5(C, names, n=15):
             rows.append(np.array(r))
         PL[m] = rows
     rng = np.random.default_rng(3); NL = len(PL[C5M[0]][0])
-    print('\n[8.9] C5 against the number of lengths: random subsets of the %d common-grid lengths (2000 each)' % NL)
+    print('\n[8.8] C5 against the number of lengths: random subsets of the %d common-grid lengths (2000 each)' % NL)
     for m in C5M:
         full = np.mean([iqr_matlab(r) for r in PL[m]]); out = []
         for k in (17, 23):
@@ -290,7 +294,7 @@ def c5(C, names, n=15):
             out.append('%d lengths: median %.3f, P(IQR > 0.15) %.3f' % (k, np.median(s), (s > 0.15).mean()))
         print('  %-16s all %d: %.3f | %s' % (m, NL, full, ' | '.join(out)))
     Ls = np.unique(C[0]['gl'])
-    print('[8.9] C5 against the number of codewords per frame (common grid)')
+    print('[8.8] C5 against the number of codewords per frame (common grid)')
     for lo, hi in ((24 * n, 96 * n), (96 * n, 200 * n), (24 * n, 200 * n)):
         idx = np.where((Ls > lo) & (Ls <= hi))[0]
         print('  N in (%d, %d], %d to %d codewords, %d lengths: ' % (lo, hi, Ls[idx].min() // n, Ls[idx].max() // n, len(idx))

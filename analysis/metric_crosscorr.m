@@ -6,7 +6,7 @@ function X = metric_crosscorr(dataDir, opts)
 %
 % WHY THIS EXISTS
 % ===========================================================================
-% Section 8.7 advances one claim that no surviving artefact supports:
+% An earlier draft of the article advanced one claim that no surviving artefact supports:
 % S_sf correlates weakly with RES yet strongly with V_ECC, which suggests an
 % indirect path S_sf -> V_ECC -> CR. The crossCorrResults_* files it rested on
 % were fitted to the pre-rebuild method field and were renamed .stale; the
@@ -32,7 +32,7 @@ function X = metric_crosscorr(dataDir, opts)
 % the two must be visibly separate rather than silently averaged.
 %
 % Out-of-scope methods (Section 3.5) are excluded by default. They are two
-% leverage points in a field of twenty-odd, and Section 8.7 measures what
+% leverage points in a field of twenty-odd, and Section 8.6 measures what
 % they do to a correlation; there is no reason to let them do it again here.
 %
 % OPTIONS

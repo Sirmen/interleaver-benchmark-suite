@@ -8,6 +8,27 @@ function [vectorInterleaved, permutation, L, K, erM] = interleaver_latinSquare(v
 %
 %   CONVENTION: vectorInterleaved = vectorIn(permutation)  (gather index).
 %
+% THE SQUARE IS A DECLARED PARAMETER, NOT A PUBLISHED ONE (2026)
+% ---------------------------------------------------------------------------
+% No publication defines a single Latin square for one-dimensional
+% interleaving; the square is a free design choice, and it moves the metrics
+% a great deal (N = 1200: giniLoad 0.391 with the square below, 0.573 with the
+% plain cyclic square L(r,c) = (r+c-2) mod K + 1). The benchmark therefore
+% declares its square (Table 1, tier BD):
+%
+%   order        K = ceil(sqrt(N)), the K^2 permutation pruned to the N
+%                positions that fall inside the frame;
+%   column 1     the identity 1..K;
+%   column c     the identity cyclically shifted by s(c-1), with
+%                s = -1, +1, -2, +2, -3, +3, ...  (alternating shifts),
+%                i.e. L(r,c) = mod(r - 1 - s(c-1), K) + 1.
+%
+% The square used to come from a third-party helper (createLatinSquare.m,
+% style 1). It is generated here instead, by local_alternatingSquare below,
+% which returns the identical matrix at every order: checked for K = 1..400
+% and on the full permutation for N = 1..6000 and every campaign length, so
+% no released permutation changes.
+%
 % NOTE ON THE EXTENSION GUARD (2026) - kept, but understand what it does.
 % ---------------------------------------------------------------------------
 % The guard below rejects the frame when K^2 overshoots N by more than
@@ -54,8 +75,8 @@ try
    % Pad with 0 values (will be removed later)
    vectorInPadded = [vectorIn, zeros(1, paddedLength - N)];
    
-   % Create Latin square
-   latinSquare = createLatinSquare(K, 1);
+   % Latin square of order K with alternating cyclic column shifts (header)
+   latinSquare = local_alternatingSquare(K);
    
    % Generate permutation from Latin square (column-major order)
    permutation = zeros(1, paddedLength);
@@ -94,4 +115,13 @@ try
 catch ME
    erM = sprintf('%s Line %d: %s', ME.stack(1).name, ME.stack(1).line, ME.message);
 end % catch
+end
+
+function Lsq = local_alternatingSquare(K)
+% Column 1 is the identity; column c is the identity cyclically shifted by
+% s(c-1) with s = -1, +1, -2, +2, ... ; entries in 1..K.
+   j = 1:K-1;
+   s = [0, (-1).^j .* ceil(j / 2)];
+   r = (0:K-1).';
+   Lsq = mod(bsxfun(@minus, r, s), K) + 1;
 end

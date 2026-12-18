@@ -120,7 +120,7 @@ What they cannot check is collision: whether a label overlaps a marker at
 - **The scorecard defaults to the in-scope field.** Expect **1012 cells, 44
   lengths, 23 methods** on the common grid, and the run prints
   `FIELD: in scope, ...` so it cannot be ambiguous. Asking for the full field
-  prints a warning that those are the ablation numbers of Section 8.7; it
+  prints a warning that those are the ablation numbers of Section 8.6; it
   gives 1100 cells and coefficients up to 0.2 different, and those appear in
   no table.
 - **The bootstrap is seeded** per sweep, with the caller's stream restored

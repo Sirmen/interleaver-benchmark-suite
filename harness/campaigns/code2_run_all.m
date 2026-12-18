@@ -1,5 +1,5 @@
 %% code2_run_all.m
-% The further campaigns of the metric validation (article, Section 8.9) in
+% The further campaigns of the metric validation (article, Section 8.8) in
 % one go, each step logged to the log folder (campaign_log_dir) and recorded
 % in campaign_status.txt there. Stops at the first step that fails.
 %

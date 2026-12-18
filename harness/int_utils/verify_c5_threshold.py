@@ -6,7 +6,7 @@ WHY THIS EXISTS
 Two numbers in the validation have no written provenance: the retention
 threshold theta = 0.30 and the C5 interquartile-range threshold 0.15.
 
-theta is already defended in Section 8.7, and defended the right way - not by
+theta is already defended in Section 8.6, and defended the right way - not by
 deriving the number but by showing the claims do not depend on it, over
 theta = 0.25 to 0.40.  The C5 threshold has no such paragraph.  Its FORM is
 argued ("an average of 0.40 from lengths scattered between -0.3 and +0.9 and

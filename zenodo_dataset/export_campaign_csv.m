@@ -14,7 +14,7 @@ function export_campaign_csv(dataDir, outDir, opts)
 %   scorecard_metrics.csv  copied
 %
 % The same function packs the primary campaign and each further campaign of
-% Section 8.9: the file names differ only in the condition token
+% Section 8.8: the file names differ only in the condition token
 % (ge1p00_common_..., ge1p00_code31_..., ge1p00_c15t2c_...), which the
 % patterns below do not depend on. An empty file is skipped with a warning:
 % a zero-byte .mat is the remnant of an aborted save, not a result.

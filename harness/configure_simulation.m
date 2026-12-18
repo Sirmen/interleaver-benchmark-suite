@@ -172,7 +172,7 @@ function [config, params] = configure_simulation()
    config.dataSavePath = dataSavePath;
    if ~exist(char(dataSavePath), 'dir'), mkdir(char(dataSavePath)); end
 
-   % Where the further campaigns of Section 8.9 write, one folder per
+   % Where the further campaigns of Section 8.8 write, one folder per
    % campaign: under SINT_CAMPAIGNS if it is set, otherwise in a campaigns
    % folder beside the results folder (data/campaigns in this repository,
    % which is the layout reproduce_paper reads).
@@ -270,7 +270,7 @@ function [config, params] = configure_simulation()
    %   'standards'  the standards-compliant subset, 26 methods (arp
    %                INCLUDED), 8 lengths
    %
-   % The further campaigns of Section 8.9 (see the cases below):
+   % The further campaigns of Section 8.8 (see the cases below):
    %   'code31'     the full common field on RS(31,21), 23 lengths
    %   'code24'     the full common field on the shortened RS(24,16), 28
    %                lengths
@@ -374,7 +374,7 @@ function [config, params] = configure_simulation()
          params.intMethods = config.allIntMethods(~strcmp(config.allIntMethods, 'arp'));
 
          config.saveRawResults = false;      % no results_*.mat (18 Nov 2026: disk)
-         config.errorValueMode = 'shared';   % one error vector per trial (Section 8.9)
+         config.errorValueMode = 'shared';   % one error vector per trial (Section 8.8)
          config.dataSavePath = string(fullfile(char(campaignRoot), 'code31'));
          if ~exist(char(config.dataSavePath), 'dir')
             mkdir(char(config.dataSavePath));
@@ -419,7 +419,7 @@ function [config, params] = configure_simulation()
          config.encodedLengthList = [];
          params.intMethods = config.allIntMethods(~strcmp(config.allIntMethods, 'arp'));
          config.saveRawResults = false;      % no results_*.mat (18 Nov 2026: disk)
-         config.errorValueMode = 'shared';   % one error vector per trial (Section 8.9)
+         config.errorValueMode = 'shared';   % one error vector per trial (Section 8.8)
          config.dataSavePath = string(fullfile(char(campaignRoot), 'code24'));
          if ~exist(char(config.dataSavePath), 'dir')
             mkdir(char(config.dataSavePath));
@@ -478,7 +478,7 @@ function [config, params] = configure_simulation()
          % No results_*.mat: 9-11 GB per common-grid sweep, read by no analysis
          % step; the first c15t2 run filled the disk writing it (18 Nov 2026).
          config.saveRawResults = false;
-         config.errorValueMode = 'shared';   % one error vector per trial (Section 8.9)
+         config.errorValueMode = 'shared';   % one error vector per trial (Section 8.8)
          config.dataSavePath = string(fullfile(char(campaignRoot), sprintf('c15t%d', c15t)));
          if ~exist(char(config.dataSavePath), 'dir')
             mkdir(char(config.dataSavePath));
@@ -508,7 +508,7 @@ function [config, params] = configure_simulation()
          end
          config.encodedLengthList = [];
          config.saveRawResults = false;
-         config.errorValueMode = 'shared';   % one error vector per trial (Section 8.9)
+         config.errorValueMode = 'shared';   % one error vector per trial (Section 8.8)
          config.dataSavePath = string(fullfile(char(campaignRoot), 'c15lo'));
          if ~exist(char(config.dataSavePath), 'dir')
             mkdir(char(config.dataSavePath));

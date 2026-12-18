@@ -1,16 +1,56 @@
 {
   "title": "Interleaver Benchmark Suite: parameter provenance, metric taxonomy and validated metrics (code)",
   "upload_type": "software",
-  "description": "MATLAB implementation of the interleaver evaluation suite of 'A Code-Aware Evaluation Framework for Interleavers Under Burst Errors: Metric Taxonomy, Validation, and Parameter Provenance': canonical interleaver implementations with declared parameter rules, the length-grid generator, precomputed permutation tables, the metric implementations, the simulation harness, the drivers of the five further campaigns, and the analysis scripts that regenerate every table and figure of the article and its Supplementary Material. Release 1.1.0 adds the shortened Reed-Solomon code, the further-campaign modes and drivers, the permutations at their lengths, and their analysis; no number of the primary campaign changes. The campaign data are archived separately (see related identifiers).",
+  "description": "MATLAB implementation of the interleaver evaluation suite of 'A Code-Aware Evaluation Framework for Interleavers Under Burst Errors: Metric Taxonomy, Validation, and Parameter Provenance' (arXiv:2612.25157): canonical interleaver implementations with declared parameter rules, the length-grid generator, precomputed permutation tables, the metric implementations, the simulation harness, the drivers of the five further campaigns, and the analysis scripts that regenerate every table and figure of the article and its Supplementary Material. Six optional Python 3 scripts re-derive selected claims independently of the harness. Release 1.2.0 scores thirty metrics: it adds excessLoad and four metrics from the literature, each in its own file, extends every supplementary analysis to all of them, redraws Figures 2, 4 and 5, and removes every third-party file. No campaign number changes. The campaign data are archived separately (see related identifiers).",
   "creators": [
-    {"name": "Sirmen, Refik Tanju", "affiliation": "Piri Reis University", "orcid": "0000-0001-5014-4780"}
+    {
+      "name": "Sirmen, Refik Tanju",
+      "affiliation": "Piri Reis University",
+      "orcid": "0000-0001-5014-4780"
+    }
   ],
   "license": "MIT",
-  "keywords": ["interleaver design", "burst-error mitigation", "forward error correction", "Reed-Solomon codes", "Gilbert-Elliott channel", "design-time evaluation metrics", "parameter provenance", "reproducible research", "benchmarking", "MATLAB"],
+  "keywords": [
+    "interleaver design",
+    "burst-error mitigation",
+    "forward error correction",
+    "Reed-Solomon codes",
+    "Gilbert-Elliott channel",
+    "design-time evaluation metrics",
+    "parameter provenance",
+    "reproducible research",
+    "benchmarking",
+    "MATLAB",
+    "Python"
+  ],
   "related_identifiers": [
-    {"identifier": "10.5281/zenodo.23136340", "relation": "isSupplementedBy", "resource_type": "dataset"},
-    {"identifier": "10.1109/SIU71813.2026.11636615", "relation": "isSupplementTo", "resource_type": "publication-conferencepaper"},
-    {"identifier": "https://github.com/Sirmen/interleaver-benchmark-suite", "relation": "isSupplementTo", "resource_type": "software"}
+    {
+      "identifier": "10.48550/arXiv.2612.25157",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-preprint",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.23136340",
+      "relation": "isSupplementedBy",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "10.5281/zenodo.25362197",
+      "relation": "isSupplementedBy",
+      "resource_type": "dataset",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1109/SIU71813.2026.11636615",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-conferencepaper"
+    },
+    {
+      "identifier": "https://github.com/Sirmen/interleaver-benchmark-suite",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    }
   ],
   "language": "eng"
 }

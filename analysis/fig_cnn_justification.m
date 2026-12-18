@@ -241,8 +241,8 @@ function out = fig_cnn_justification(dataPath, opts)
    % arithmetic is IEEE's: it assumes two columns and a figure that can
    % straddle them. This paper goes to a venue that sets ONE column, so there
    % is no second column to spill into and no section break to unbalance -
-   % the only quantity left is page height. Side by side it is 2.32 in
-   % against 3.66 stacked, about eight lines of text.
+   % the only quantity left is page height. Side by side it is 2.15 in
+   % against 3.66 stacked, about nine lines of text.
    %
    % The cost is real and it is horizontal. Both panels reserve part of their
    % own x-axis for text: (a) for the direct curve labels on the right, (b)
@@ -252,7 +252,7 @@ function out = fig_cnn_justification(dataPath, opts)
    % the "others" note, and the bar-text headroom (xlim factor 1.9 to 1.75) -
    % and (a)'s label reserve had to GROW in data units to hold its physical
    % size. Those are the four places to look first if anything collides.
-   fig = fig_style('new', 'wide', 2.32);
+   fig = fig_style('new', 'wide', 2.15);
    % Width comes from the figure, not from a literal repeated here: the two
    % used to be set in different places and a change to one left the other
    % behind, which is how every axes in this file came to be 3.50 in wide
@@ -364,9 +364,10 @@ function out = fig_cnn_justification(dataPath, opts)
    set(gca, 'XTick', 1:nB, 'XTickLabel', tickLab, 'FontSize', FS);
    xlabel('target noise density', 'FontSize', FS);
    ylabel({'realized density,'; 'relative to BE = 1'}, 'FontSize', FS);   % two lines: the axis is 1.3 in tall
-   % Two lines: at 2.07 in a 52-character title runs off both ends of its own
-   % panel and over the neighbour's.
-   title({'(a) an extended frame dilutes'; 'the burst by exactly BE'}, 'FontSize', FSt);
+   % One line, short enough for the 2.07 in panel: the caption and Section 6.2
+   % carry the sentence, so the title only names the effect. Two lines cost a
+   % text line of page height (manuscript v168).
+   title('(a) dilution by exactly BE', 'FontSize', FSt);
    % The xlim set above leaves room on the right for the direct labels. A
    % second xlim here used to reset it to the data range, which pushed every
    % label out of its own axes and on top of panel (b)'s method names.
@@ -401,7 +402,7 @@ function out = fig_cnn_justification(dataPath, opts)
    % used to hold it can go back to the bars, which are what carries the
    % reading at half width.
    xlim([0 max(lost(show))*1.75 + 0.1]); ylim([0 numel(show)+1]);
-   title({'(b) the CR credit C_{NN}'; 'takes back, per method'}, 'FontSize', FSt);
+   title('(b) CR credit taken back by C_{NN}', 'FontSize', FSt);
    grid on;
    xlabel('CR credit removed (%)', 'FontSize', FS);
    xl = xlim;
@@ -429,7 +430,7 @@ function out = fig_cnn_justification(dataPath, opts)
    Lm = 0.60; Gut = 0.70; Rm = 0.08;
    Wp = (Wf - Lm - Gut - Rm) / 2;
    % Vertical: 0.46 under the axes for the x tick labels and the x label,
-   % 1.52 of axes, and about 0.34 above for a two-line title - 2.32 in, which
+   % 1.52 of axes, and about 0.17 above for a one-line title - 2.15 in, which
    % is the height asked of fig_style.
    Bm = 0.46; Hp = 1.52;
    set([axA axB], 'Units', 'inches');

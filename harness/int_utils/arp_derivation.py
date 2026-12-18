@@ -1,4 +1,4 @@
-"""Derived-ARP side study (Section III-C): can the published 802.16 CTC parameters be recovered from published
+"""Derived-ARP side study (Supplementary Section S5): can the published 802.16 CTC parameters be recovered from published
 constraints plus Berrou's spread criterion?  Declared search:
   P0 = the integer coprime with N nearest sqrt(2N) (ties: the smaller);
   offsets (P1, P2, P3): P1, P3 even, P1 = P3 (mod 4), P2 = 0 (mod 4), each in [0, N);
@@ -37,6 +37,6 @@ for N,P0p,P1p,P2p,P3p in T:
         if v>best: best,arg=v,(a,b,c)
     rows.append(dict(N=N,P0_rule=P0,P0_pub=P0p,Smin_pub=pub,Smin_derived=best,offsets=arg,zero=arg==(0,0,0)))
     print(rows[-1], flush=True)
-json.dump(rows,open('/root/work/analysis/arp_derivation.json','w'),indent=1)
+json.dump(rows,open('arp_derivation.json','w'),indent=1)   # current folder
 z=sum(r['zero'] for r in rows); hi=sum(r['Smin_derived']>r['Smin_pub'] for r in rows); eq=sum(r['Smin_derived']==r['Smin_pub'] for r in rows); lo=sum(r['Smin_derived']<r['Smin_pub'] for r in rows)
 print(f'zero offsets optimal at {z}/16; derived higher {hi}, equal {eq}, lower {lo}')

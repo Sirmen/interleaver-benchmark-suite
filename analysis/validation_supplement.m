@@ -21,7 +21,7 @@ function R = validation_supplement(dataPath, opts)
 % The design-time statistics need the permutations; the fourteen published
 % metrics are read from the correlation_data files and recomputed here as
 % well, so this one file reproduces every number of the
-% Section 8.7 paragraph; their "base" column must reproduce Table 4
+% Section 8.6 paragraph; their "base" column must reproduce Table 4
 % (delta_G 0.924, eta_ES 0.924, ...), which checks the whole pipeline.
 %
 % Mean load per codeword = n * E / encodedLen, with E = noiseActual *
@@ -43,6 +43,14 @@ function R = validation_supplement(dataPath, opts)
    EXT  = {'helical', 'helicalScan', 'matrix', 'prime', 'spiral'};
    ENSEMBLE = {'random', 'freqRandom'};
    DES = {'giniLoad', 12; 'meanMaxCW', 24; 'maxErrCW', 24; 'overT', 12; 'cvLoad', 24; 'giniLoad', 8};
+   % Rows added on 10 Dec 2026 (v1.2), so that every a priori metric of
+   % Table 4 is read under every alternative: esLoad, the other design
+   % quantities that take no burst length, excessLoad as its mean over the
+   % burst set (second column 0), and the four literature quantities. The
+   % rows above keep their positions, so row 1 is still giniLoad (12n).
+   DES = [DES; {'esLoad', 12; 'excessLoad', 0; 'B_guar', 0; 'Snew', 0; 'S_ach', 0; ...
+                'dispersion', 0; 'adjDispersion', 0; 'snewMult', 0; 'spanMean', 0; ...
+                'alphaHe', 0; 'betaHe', 0}];
    PUBREF = {'eta_ES', 'delta_G', 'S_ECC', 'delta_BS', 'eta_sep', 'laplacianEnergy', 'U_ECC', ...
              'sepMin', 'adjCV', 'PSR', 'V_ECC', 'adjMin', 'S_sf', 'S_factor'};   % Table 4 order
 
@@ -59,7 +67,7 @@ function R = validation_supplement(dataPath, opts)
    d = dir(fullfile(dataPath, 'correlation_data_*.mat'));
    if isempty(d), error('validation_supplement: no correlation_data_*.mat in %s', dataPath); end
 
-   mNames = [cellfun(@(s, b) sprintf('%s (%dn)', s, b), DES(:,1), DES(:,2), 'UniformOutput', false); PUBREF(:)];
+   mNames = [local_desnames(DES); PUBREF(:)];
    nMet = numel(mNames);
    VAR = {'base', 'CR', 'nonext', 'le_t', 'gt_t'};
    RHO = nan(nMet, numel(d), numel(VAR));
@@ -128,7 +136,8 @@ function R = validation_supplement(dataPath, opts)
    if ~isempty(csvOut)
       ks = cache.keys; fid = fopen(csvOut, 'w');
       fprintf(fid, 'method,encodedLen');
-      for k = 1:size(DES, 1), fprintf(fid, ',%s_%dn', DES{k, 1}, DES{k, 2}); end
+      dn = local_desnames(DES);
+      for k = 1:size(DES, 1), fprintf(fid, ',%s', strrep(strrep(dn{k}, ' (', '_'), ')', '')); end
       fprintf(fid, '\n');
       for k = 1:numel(ks)
          parts = split(string(ks{k}), "_");
@@ -174,6 +183,13 @@ function R = validation_supplement(dataPath, opts)
       a = mean(abs(RHO(1, :, vi)), 'omitnan'); b = mean(abs(RHO(iG, :, vi)), 'omitnan');
       fprintf('  %s %.3f', VAR{vi}, a / b);
    end
+   iX = find(strcmp(mNames, 'excessLoad (avg)'), 1);
+   fprintf('\n  ratio excessLoad(avg)/delta_G per reading:');
+   for vi = 1:numel(VAR)
+      iG = find(strcmp(mNames, 'delta_G'), 1);
+      a = mean(abs(RHO(iX, :, vi)), 'omitnan'); b = mean(abs(RHO(iG, :, vi)), 'omitnan');
+      fprintf('  %s %.3f', VAR{vi}, a / b);
+   end
    fprintf('\n\n');
    R = struct('metrics', {mNames}, 'readings', {VAR}, 'rho', RHO, 'files', {{d.name}}, ...
               'lomo', {LOMO}, 'lomoMethods', {methList});
@@ -197,16 +213,52 @@ function v = local_design(mn, N, tpc, tp, tfac, ENSEMBLE, nDraw, DES, n, t)
 end
 
 function v = local_stats(p, DES, n, t)
+% One design statistic per DES row. A positive burst multiple is one burst
+% length; 0 is either the mean over the declared burst set (the load
+% statistics: excessLoad as Table 4 reports it) or a quantity that takes no
+% burst length. Every value comes from the library function metric_scorecard
+% uses, so the base reading reproduces Table 4.
+   BSET = n * [1 2 4 8 12 16 24];
    v = nan(1, size(DES, 1));
    for k = 1:size(DES, 1)
-      B = DES{k, 2} * n;
-      [oT, mx, mm, cv, gi] = designMetricScore(p, B, n, t);
-      switch DES{k, 1}
-         case 'giniLoad',  v(k) = gi;
-         case 'meanMaxCW', v(k) = mm;
-         case 'maxErrCW',  v(k) = mx;
-         case 'overT',     v(k) = oT;
-         case 'cvLoad',    v(k) = cv;
+      nm = DES{k, 1}; B = DES{k, 2} * n;
+      switch nm
+         case {'giniLoad', 'meanMaxCW', 'maxErrCW', 'overT', 'cvLoad'}
+            [oT, mx, mm, cv, gi] = designMetricScore(p, B, n, t);
+            switch nm
+               case 'giniLoad',  v(k) = gi;
+               case 'meanMaxCW', v(k) = mm;
+               case 'maxErrCW',  v(k) = mx;
+               case 'overT',     v(k) = oT;
+               case 'cvLoad',    v(k) = cv;
+            end
+         case 'esLoad',        v(k) = calc_esload_invperm(p, B, n);
+         case 'excessLoad'
+            if B > 0, [~, v(k)] = calc_overload_invperm(p, B, n, t);
+            else,     v(k) = calc_excessload_invperm(p, BSET, n, t); end
+         case 'B_guar',        v(k) = calc_bguar_invperm(p, n, t);
+         case 'Snew',          v(k) = calc_snew_invperm(p);
+         case 'S_ach',         v(k) = calc_srandom_spread_invperm(p);
+         case 'dispersion',    v(k) = calc_dispersion_invperm(p);
+         case 'adjDispersion', v(k) = calc_adjdispersion_invperm(p);
+         case 'snewMult',      v(k) = calc_snewmult_invperm(p);
+         case 'spanMean',      v(k) = calc_spanmean_invperm(p);
+         case 'alphaHe',       v(k) = calc_alpha_he_invperm(p);
+         case 'betaHe',        v(k) = calc_beta_he_invperm(p);
+         otherwise, error('local_stats: unknown design statistic %s', nm);
+      end
+   end
+end
+
+function nm = local_desnames(DES)
+% 'giniLoad (12n)' for one burst length, 'excessLoad (avg)' for the mean over
+% the burst set, the bare name for a quantity that takes no burst length.
+   LOADS = {'giniLoad', 'meanMaxCW', 'maxErrCW', 'overT', 'cvLoad', 'esLoad', 'excessLoad'};
+   nm = cell(size(DES, 1), 1);
+   for k = 1:size(DES, 1)
+      if DES{k, 2} > 0,                    nm{k} = sprintf('%s (%dn)', DES{k, 1}, DES{k, 2});
+      elseif ismember(DES{k, 1}, LOADS),   nm{k} = sprintf('%s (avg)', DES{k, 1});
+      else,                                nm{k} = DES{k, 1};
       end
    end
 end

@@ -7,7 +7,7 @@ function reproduce_paper(dataRoot, opts)
 % dataRoot is the unzipped campaign-data record:
 %   dataRoot/results/              the eight sweeps of the primary configuration
 %                                  (KPItableDetailed_*, correlation_data_*, config_*)
-%   dataRoot/campaigns/<code>/     the five further campaigns of Section 8.9,
+%   dataRoot/campaigns/<code>/     the five further campaigns of Section 8.8,
 %                                  code = c15lo, c15t2, c15t4, code31, code24
 % A folder holding the primary KPItableDetailed_*.mat files directly is also
 % accepted, as in release 1.0.x; the further campaigns are then looked for in
@@ -21,12 +21,12 @@ function reproduce_paper(dataRoot, opts)
 %   campaignRoot   folder of the further campaigns (default dataRoot/campaigns)
 %   tableDir       permutation table folder (default: find_table_dir)
 %   figures        true (default): draw Figures 1-6
-%   campaigns      true (default): Table 6 and Section 8.9
+%   campaigns      true (default): Table 6 and Section 8.8
 %
 % Section, table and figure numbers follow the article (Tables 1-8, Figures
 % 1-6) and its Supplementary Material (Tables S1-S3, Section S4).
 %
-% The checks of Sections 8.1, 8.7, 8.8 and 8.9 that work on cell matrices
+% The checks of Sections 8.1, 8.6, 8.7 and 8.8 that work on cell matrices
 % (null calibration of theta, Kendall's tau, method families left out,
 % between-metric and partial association, C5 against the number of lengths
 % and of codewords) are in analysis/python/cell_checks.py; the command that
@@ -58,15 +58,15 @@ function reproduce_paper(dataRoot, opts)
    fprintf('\n##### Section 7.2: realized noise against its label\n');
    check_noise_fidelity(dataDir);
 
-   fprintf('\n##### Section 8.7: sensitivity to kappa\n');
+   fprintf('\n##### Section 8.6: sensitivity to kappa\n');
    check_kappa_sensitivity(dataDir, struct('write', false));
 
    fprintf('\n##### Table 4 (and Table S2, its full form): the metric scorecard, in-scope field\n');
    S = metric_scorecard(dataDir, struct('tableDir', tableDir));
 
-   fprintf('\n##### Table S3 and Section 8.7: target, field, operating point, one method left out\n');
+   fprintf('\n##### Table S3 and Section 8.6: target, field, operating point, one method left out\n');
    validation_supplement(dataDir, struct('tableDir', tableDir));
-   fprintf('\n##### Table S3 and Section 8.7: CR alone and the decoded error rate as targets\n');
+   fprintf('\n##### Table S3 and Section 8.6: CR alone and the decoded error rate as targets\n');
    % Its own log and csv go to campaign_logs (or SINT_LOGS), not the repository root.
    target_sensitivity(dataDir, struct('tableDir', tableDir, 'outDir', campaign_log_dir()));
    % It writes its table through a diary of its own, which suspends this
@@ -84,7 +84,7 @@ function reproduce_paper(dataRoot, opts)
 
    if doCamp
       if ~isempty(campaignRoot) && exist(campaignRoot, 'dir') == 7
-         fprintf('\n##### Table 6 and Section 8.9: five further campaigns\n');
+         fprintf('\n##### Table 6 and Section 8.8: five further campaigns\n');
          further_campaigns(campaignRoot, struct('tableDir', tableDir));
       else
          fprintf('\n##### Table 6: skipped - no campaign folder (opts.campaignRoot or dataRoot/campaigns)\n');
@@ -110,7 +110,7 @@ function reproduce_paper(dataRoot, opts)
 
    py = fullfile(here, 'analysis', 'python', 'cell_checks.py');
    des = fullfile(dataDir, 'design_cells_all_n15.csv');
-   fprintf('\n##### Sections 8.1, 8.7, 8.8, 8.9: cell-level checks (Python 3, NumPy, SciPy, h5py)\n');
+   fprintf('\n##### Sections 8.1, 8.6, 8.7, 8.8: cell-level checks (Python 3, NumPy, SciPy, h5py)\n');
    cmd = sprintf('python "%s" --primary "%s" --design "%s"', py, dataDir, des);
    if ~isempty(campaignRoot)
       for c = {'code31', 'code24'}

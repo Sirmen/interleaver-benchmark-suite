@@ -17,26 +17,27 @@ function fig2_taxonomy(opts)
 %
 % The cell that matters is the a priori, (n,t)-aware one: a metric available
 % before transmission that nonetheless knows how much damage the code can
-% absorb. No metric among those reviewed occupies it, and overT is introduced
-% for it. The cell is tinted and nothing else is, so the emphasis needs no
+% absorb. No metric among those reviewed occupies it; overT and excessLoad
+% are introduced for it. The cell is tinted and nothing else is, so the emphasis needs no
 % caption inside the drawing: the tint says which cell, the caption says why,
 % and the asterisk key says which metrics are new.
 %
 % CELL MEMBERSHIP FOLLOWS THE ARGUMENT SET THAT IS USED, NOT THE SIGNATURE.
 % ===========================================================================
 % This is the one thing in this script that is easy to get wrong again. Of
-% the six load statistics of Section 6.7, only overT compares a load with the
-% correction capacity; the five designMetricScore returns are:
+% the load statistics of Section 6.7, only overT and excessLoad compare a
+% load with the correction capacity:
 %
 %   maxErrCW    = max_s max_k e_k(s)                       no t  -> n-aware
 %   overT       = |{s : max_k e_k(s) > t}| / (N - B + 1)   uses t -> (n,t)-aware
+%   excessLoad  = E_s[ sum_k max(0, e_k(s) - t) ] / B      uses t -> (n,t)-aware
 %   meanMaxCW   = E_s[ max_k e_k(s) ]                      no t  -> n-aware
 %   cvLoad      = E_s[ sigma/mu over loaded codewords ]    no t  -> n-aware
 %   giniLoad    = E_s[ G(e(s)) ]                           no t  -> n-aware
 %
 % A signature of the form M(pi, n, t, B) proves what a function receives, not
-% what it uses. Four of these five receive t and never read it, so they belong
-% one column to the left. Do not move them back.
+% what it uses. maxErrCW, meanMaxCW, cvLoad and giniLoad receive t and never
+% read it, so they belong one column to the left. Do not move them back.
 %
 % TYPE SIZE
 % ===========================================================================
@@ -110,14 +111,24 @@ function fig2_taxonomy(opts)
    % The comma before each line break is deliberate: a wrapped list keeps its
    % separator, and the counts below split on commas, so a missing one is both
    % a typographic and an arithmetic error.
-   % A superscript asterisk marks a metric introduced in this paper. TEN
-   % carry one: the five of Section 6.7, with overT in the tinted cell and the
-   % other four in the a priori n-aware cell beside it; esLoad in that same
-   % cell; and in the a priori code-agnostic cell sep_{min} and adj_{CV}, the
-   % worst-case and dispersion counterparts of eta_{sep} and adj_{min}, with
-   % S_{ach} and adj_{gamma}.
-   % THREE join WITHOUT a marker, because they are taken from the literature
-   % rather than stated here: S_{new} [13], gamma [14], and B_{guar}, which
+   % A superscript asterisk marks a metric introduced in this paper. NINE
+   % carry one: the six of Section 6.7, with overT and excessLoad in the
+   % tinted cell and the other four in the a priori n-aware cell beside it;
+   % esLoad in that same cell; and in the a priori code-agnostic cell
+   % adj_{CV}, the dispersion counterpart of adj_{min}, with adj_{gamma}.
+   % excessLoad joined on 10 Dec 2026 (v172): the graded counterpart of overT,
+   % read as its mean over the burst set n*[1 2 4 8 12 16 24].
+   % FOUR MORE join the code-agnostic cell without a marker on the same date,
+   % scored because the literature check turned them up: Lambda_S and S_avg,
+   % the multiplicity and the mean of the per-symbol L1 span (Garzon
+   % Bohorquez et al. 2014; Popovski et al. 2004), and alpha_He and beta_He
+   % of He et al. 2013. The third line of that cell is the span family.
+   % FIVE further join WITHOUT a marker, because they are taken from the literature
+   % rather than stated here: sep_{min}, the span-2 case of the old (S-random)
+   % spread of Crozier, normalized; S_{ach}, the attained S-random spread as
+   % Crozier and Popovski et al. compute it for a given permutation (marker
+   % removed 9 Dec 2026, v171, after the literature check);
+   % S_{new} [13], gamma [14], and B_{guar}, which
    % returns the classical Ramsey-Forney guarantee - for the block interleaver
    % it evaluates to exactly t*K - so the quantity is [3], [4] and only its
    % use as a per-permutation metric is new. Marking it would have claimed
@@ -139,9 +150,9 @@ function fig2_taxonomy(opts)
    % dimensions not consistent' at run time. The block-balance checker cannot
    % see this, so the rule is written here where the next edit will meet it.
    cell_txt = { ...
-      sprintf('\\eta_{sep}, sep_{min}^{*}, adj_{min}, adj_{CV}^{*},\nAPSR, S_{factor}, LE,\nS_{new}, \\gamma, S_{ach}^{*}, adj_{\\gamma}^{*}'), ...
+      sprintf('\\eta_{sep}, sep_{min}, adj_{min}, adj_{CV}^{*},\nAPSR, S_{factor}, LE, \\gamma, adj_{\\gamma}^{*},\nS_{new}, \\Lambda_{S}, S_{avg}, S_{ach}, \\alpha_{He}, \\beta_{He}'), ...
       sprintf('S_{sf}, giniLoad^{*},\nmeanMaxCW^{*}, maxErrCW^{*},\ncvLoad^{*}, esLoad^{*}'), ...
-      sprintf('overT^{*},\nB_{guar}'); ...
+      sprintf('overT^{*},\nexcessLoad^{*},\nB_{guar}'); ...
       '(none)', ...
       sprintf('\\eta_{ES}, \\Delta_{BS},\n\\Delta_G'), ...
       sprintf('S_{ECC}, U_{ECC},\nV_{ECC}') };
@@ -152,7 +163,9 @@ function fig2_taxonomy(opts)
    rowLab = {{'\bf a priori', '\rm (no realization)'}, ...
              {'\bf a posteriori', '\rm (realization)'}};
 
-   % WIDTH AND HEIGHT. Eleven metrics sit in the a priori code-agnostic cell,
+   % WIDTH AND HEIGHT. Fifteen metrics sit in the a priori code-agnostic cell
+   % (eleven when this block was written; the four added on 10 Dec 2026 went
+   % onto the existing three lines, which had width to spare - see wFrac),
    % and making the figure taller to hold them was the wrong lever: five
    % lines at 90 mm, hU = 42 units, 2.50 in overall. Elsevier
    % allows 140 mm as well as 90, the extra 56 % of width goes almost
@@ -219,8 +232,8 @@ function fig2_taxonomy(opts)
 
    % x0: room for the vertical row labels, kept as narrow as those labels
    % allow, because every unit taken here comes out of the cells.
-   % COLUMNS ARE NOT EQUAL THIRDS. The code-agnostic cell holds eleven
-   % metrics, the n-aware six and the (n,t)-aware two, so equal thirds crowd
+   % COLUMNS ARE NOT EQUAL THIRDS. The code-agnostic cell holds fifteen
+   % metrics, the n-aware six and the (n,t)-aware three, so equal thirds crowd
    % the first and waste the last. The weights below are the share of the
    % drawable width each column gets; they must sum to 1.
    wTot = 100 - x0 - 1;
@@ -309,12 +322,12 @@ function fig2_taxonomy(opts)
    end
 
    % The figure names every metric in the study, so the counts are checks the
-   % script can run rather than things to eyeball. The study scores twenty-five
-   % metrics and all twenty-five are named across the six cells; a figure showing
-   % twenty-four has lost one silently, which is the failure mode a picture is
+   % script can run rather than things to eyeball. The study scores thirty
+   % metrics and all thirty are named across the six cells; a figure showing
+   % twenty-nine has lost one silently, which is the failure mode a picture is
    % worst at revealing - and there is no longer a table to catch it. The
-   % second and third checks are the cell and marker counts: exactly two
-   % metrics may sit in the a priori, (n,t)-aware cell, and exactly ten
+   % second and third checks are the cell and marker counts: exactly three
+   % metrics may sit in the a priori, (n,t)-aware cell, and exactly nine
    % metrics in the whole figure may carry the marker - B_{guar} shares that
    % cell but not the marker.
    total = 0;
@@ -331,25 +344,26 @@ function fig2_taxonomy(opts)
    nHi  = numel(regexp(cell_txt{tinted(1), tinted(2)}, ',', 'split'));
    nNew = numel(strfind([cell_txt{:}], '^{*}'));
    ok = true;
-   if total ~= 25
+   if total ~= 30
       ok = false;
-      fprintf(2, ['\n  FIGURE 2 NAMES %d METRICS; THE STUDY SCORES 25. The cell\n' ...
+      fprintf(2, ['\n  FIGURE 2 NAMES %d METRICS; THE STUDY SCORES 30. The cell\n' ...
                   '  contents at the top of this file have drifted from the suite.\n'], total);
    end
-   if nHi ~= 2
+   if nHi ~= 3
       ok = false;
-      fprintf(2, ['\n  THE A PRIORI (n,t)-AWARE CELL HOLDS %d METRICS; overT AND B_guar\n' ...
+      fprintf(2, ['\n  THE A PRIORI (n,t)-AWARE CELL HOLDS %d METRICS; overT, excessLoad AND B_guar\n' ...
                   '  USE t. See the argument sets in the header of this file.\n'], nHi);
    end
-   if nNew ~= 10
+   if nNew ~= 9
       ok = false;
-      fprintf(2, ['\n  %d METRICS CARRY THE NEW-METRIC MARKER; THIS PAPER STATES 10\n' ...
-                  '  FIRST: the 5 of Section 6.7, sep_min, adj_CV, esLoad, S_ach\n' ...
-                  '  and adj_gamma. S_new, gamma and B_guar are NOT marked.\n'], nNew);
+      fprintf(2, ['\n  %d METRICS CARRY THE NEW-METRIC MARKER; THIS PAPER STATES 9\n' ...
+                  '  FIRST: the 6 of Section 6.7, esLoad, adj_CV and adj_gamma.\n' ...
+                  '  sep_min, S_ach, S_new, gamma, B_guar, Lambda_S, S_avg, alpha_He\n' ...
+                  '  and beta_He are NOT marked.\n'], nNew);
    end
    if ok
-      fprintf(['\n  25 metrics across the six cells, 10 marked as new, overT and\n' ...
-               '  B_guar in the a priori (n,t)-aware cell.\n\n']);
+      fprintf(['\n  30 metrics across the six cells, 9 marked as new, overT,\n' ...
+               '  excessLoad and B_guar in the a priori (n,t)-aware cell.\n\n']);
    else
       fprintf('\n');
    end
